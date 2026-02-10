@@ -17,7 +17,6 @@ class TaskStatus(Enum):
 class Task(Base):
     __tablename__ = "tasks"
 
-    # change to uuid_generate_v7()
     id: Mapped[UUID] = mapped_column(SQLUUID, primary_key=True, default_factory=uuid6.uuid7)
     status: Mapped[TaskStatus] = mapped_column(SQLEnum(TaskStatus, name="task_status"), nullable=False, default=TaskStatus.PENDING)
     source_path: Mapped[str] = mapped_column(String, nullable=False)
@@ -25,4 +24,3 @@ class Task(Base):
     error_message: Mapped[str | None] = mapped_column(String, nullable=True)
     processing_started_at: Mapped[datetime] = mapped_column(DateTime, nullable=True)
     processing_finished_at: Mapped[datetime] = mapped_column(DateTime, nullable=True)
-
