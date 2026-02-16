@@ -17,7 +17,7 @@ class TaskStatus(Enum):
 class Task(Base):
     __tablename__ = "tasks"
 
-    id: Mapped[UUID] = mapped_column(SQLUUID, primary_key=True, default_factory=uuid6.uuid7)
+    id: Mapped[UUID] = mapped_column(SQLUUID(as_uuid=True), primary_key=True, default=uuid6.uuid7)
     status: Mapped[TaskStatus] = mapped_column(SQLEnum(TaskStatus, name="task_status"), nullable=False, default=TaskStatus.PENDING)
     source_path: Mapped[str] = mapped_column(String, nullable=False)
     result_path: Mapped[str] = mapped_column(String, nullable=True)
