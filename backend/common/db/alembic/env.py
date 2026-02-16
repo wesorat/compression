@@ -5,8 +5,10 @@ from sqlalchemy import pool
 
 from alembic import context
 
+from common.config import settings
 
-from common.db.models import Task
+
+from common.db.models.task import Task
 from common.db.base import Base
 
 
@@ -43,9 +45,9 @@ def run_migrations_offline() -> None:
     script output.
 
     """
-    url = config.get_main_option("sqlalchemy.url")
+
     context.configure(
-        url=url,
+        url=settings.SYNC_DB_URL,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
@@ -55,6 +57,8 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
+
+
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode.
 
@@ -62,6 +66,8 @@ def run_migrations_online() -> None:
     and associate a connection with the context.
 
     """
+    config.set_main_option("sqlalchemy.url", settings.SYNC_DB_URL)
+
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
