@@ -1,5 +1,5 @@
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
-from common.config import settings
+from backend.common.config import settings
 from typing import AsyncGenerator
 
 async_engine = create_async_engine(

@@ -1,4 +1,4 @@
-from common.db.base import Base
+from backend.common.db.base import Base
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import UUID as SQLUUID, func, Enum as SQLEnum, String, DateTime
 import uuid6

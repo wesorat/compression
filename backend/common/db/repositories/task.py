@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update
-from common.db.models import Task, TaskStatus
-from common.exceptions import TaskNotFound
+from backend.common.db.models import Task, TaskStatus
+from backend.common.exceptions import TaskNotFound
 from uuid import UUID
 
 

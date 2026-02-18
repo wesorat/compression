@@ -1,7 +1,7 @@
 import logging.config
 import json
 
-from common.config import BASE_DIR
+from backend.common.config import BASE_DIR
 
 def setup_logging():
     config_file = BASE_DIR / 'backend' / 'common' / 'logging_config' / 'config.json'

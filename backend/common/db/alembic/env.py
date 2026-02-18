@@ -5,11 +5,11 @@ from sqlalchemy import pool
 
 from alembic import context
 
-from common.config import settings
+from backend.common.config import settings
 
 
-from common.db.models.task import Task
-from common.db.base import Base
+from backend.common.db.models.task import Task
+from backend.common.db.base import Base
 
 
 # this is the Alembic Config object, which provides
