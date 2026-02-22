@@ -1,0 +1,81 @@
+from backend.common.db.repositories.task import TaskRepository
+from uuid import UUID
+from backend.fastapi_service.api.v1.schemas import ReadTask
+from backend.common.storage import storage
+from backend.common.db.models.task import Task
+import asyncio
+import uuid6
+from fastapi import UploadFile
+from pathlib import Path
+from backend.common.exceptions import ResultFileNotFound
+
+
+class TaskService:
+
+    def __init__(self, session):
+        self.session = session
+        self.repo = TaskRepository(session)
+
+    async def create_task(self, upload_file: UploadFile) -> Task:
+        content = await upload_file.read()
+
+        filename = self._generate_file_name() + Path(upload_file.filename).suffix
+        filepath = Path("upload") / filename
+
+        await self.add_to_storage(content, filepath)
+
+        task = await self.repo.create_task(filepath.as_posix())
+
+        await self.session.commit()
+        await self.session.refresh(task)
+
+        await self.send_to_broker(task)
+
+        return task
+
+    async def get_task(self, task_id: UUID) -> Task:
+        task = await self.repo.get_task(task_id)
+        return task
+
+    async def delete_task(self, task_id: UUID) -> Task:
+        task = await self.repo.get_task(task_id)
+
+        await self.delete_from_broker(task)
+
+        await self.repo.delete_task(task)
+
+        await self.session.commit()
+
+        if task.source_path:
+            await self.delete_from_storage(task.source_path)
+        if task.result_path:
+            await self.delete_from_storage(task.result_path)
+
+        return task
+
+    async def get_result_file(self, task_id: UUID) -> bytes:
+        task = await self.repo.get_task(task_id)
+        if not task.result_path:
+            raise ResultFileNotFound(task_id)
+
+        return await self.get_file_from_storage(task.result_path)
+
+    @staticmethod
+    async def add_to_storage(content: bytes, filepath: str) -> None:
+        await asyncio.to_thread(storage.save, filepath, content)
+
+    @staticmethod
+    async def delete_from_storage(filepath: str) -> None:
+        await asyncio.to_thread(storage.delete, filepath)
+
+    @staticmethod
+    async def get_file_from_storage(filepath: str) -> bytes:
+        return await asyncio.to_thread(storage.read, filepath)
+
+    async def send_to_broker(self, task: Task) -> None: ...
+
+    async def delete_from_broker(self, task: Task) -> None: ...
+
+    @staticmethod
+    def _generate_file_name() -> str:
+        return f"{uuid6.uuid7()}"
