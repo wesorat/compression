@@ -1,7 +1,5 @@
 from pathlib import Path
-from uuid import UUID
-
-
+from backend.common.config import BASE_DIR
 
 '''поддиректория по дате'''
 
@@ -26,3 +24,5 @@ class Storage:
         path = self._full_path(filepath)
         if path.exists():
             path.unlink()
+
+storage = Storage(BASE_DIR / 'files')
