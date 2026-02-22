@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update
-from backend.common.db.models import Task, TaskStatus
+from backend.common.db.models.task import Task, TaskStatus
 from backend.common.exceptions import TaskNotFound
 from uuid import UUID
 
@@ -24,6 +24,9 @@ class TaskRepository:
         if not task:
             raise TaskNotFound(task_id)
         return task
+
+    async def delete_task(self, task: Task) -> None:
+        await self.session.delete(task)
 
     async def set_status(self, task_id: UUID, status: TaskStatus):
         result = await self.session.execute(
