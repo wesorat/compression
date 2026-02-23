@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     DB_DATABASE: str
     DEBUG: bool
 
+    REDIS_HOST: str
+    REDIS_PORT: str
+
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
         env_file_encoding="utf-8",
@@ -25,5 +28,9 @@ class Settings(BaseSettings):
     @property
     def SYNC_DB_URL(self):
         return f"postgresql+psycopg://{self.DB_USER}:{self.DB_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_DATABASE}"
+
+    @property
+    def REDIS_URL(self):
+        return f"redis://{self.REDIS_HOST}:{self.REDIS_PORT}/0"
 
 settings = Settings()
