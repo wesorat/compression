@@ -10,8 +10,8 @@ class TaskRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def create_task(self, source_path: str) -> Task:
-        task = Task(source_path=source_path)
+    async def create_task(self, source_path: str, result_path: str) -> Task:
+        task = Task(source_path=source_path, result_path=result_path)
         self.session.add(task)
         return task
 
@@ -60,15 +60,14 @@ class TaskRepository:
         if result.rowcount == 0:
             raise TaskNotFound(task_id)
 
-    async def mark_success(self, task_id: UUID, result_path: str) -> None:
+    async def mark_success(self, task_id: UUID) -> None:
         import datetime as dt
         result = await self.session.execute(
             update(Task)
             .where(Task.id == task_id)
             .values(
                 status=TaskStatus.SUCCESS,
-                result_path=result_path,
-                processing_finished_at=dt.datetime.now(dt.timezone.utc),
+                processing_finished_at=dt.datetime.now(),
             )
         )
         if result.rowcount == 0:
