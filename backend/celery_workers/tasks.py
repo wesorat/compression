@@ -13,6 +13,7 @@ format_map = {
     ".png": "PNG",
 }
 
+
 # переделать через брокер с использованием подписчика
 @celery_app.task(bind=True, max_retries=5)
 def notify(self, task_id: str):
@@ -20,13 +21,14 @@ def notify(self, task_id: str):
         result = requests.post(
             settings.FASTAPI_INTERNAL_URL + "/task-finish",
             json={"task_id": task_id},
-            timeout=3
+            timeout=3,
         )
         result.raise_for_status()
     except Exception as e:
-        raise self.retry(exc=e, countdown=2 ** self.request.retries)
+        raise self.retry(exc=e, countdown=2**self.request.retries)
 
-#обработку ошибок
+
+# обработку ошибок,
 @celery_app.task
 def process_message(data: str):
     print(f"Get: {data}")
@@ -47,10 +49,7 @@ def process_message(data: str):
     result_path = data["result_path"]
     storage.save(result_path, output_buffer.read())
 
-
+    # сделать в success
     notify.delay(str(data["task_id"]))
 
-
-    return {
-        "task_id": data["task_id"]
-    }
+    return {"task_id": data["task_id"]}
